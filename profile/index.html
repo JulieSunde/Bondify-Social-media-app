@@ -11,15 +11,17 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
         rel="stylesheet"
     >
+
     <script type="module" src="../js/script.js"></script>
     <script type="module" src="../js/profile.js"></script>
 </head>
 
-<body class="bg-gray-50 flex flex-col items-center min-h-screen">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <header class="bg-gradient-to-r from-teal-500 via-cyan-600 to-sky-500 w-full shadow-md">
-        <nav class="container mx-auto px-4 py-3 flex justify-between items-center">
-            <a href="index.html" class="flex items-center">
+    <header class="bg-gradient-to-r from-teal-500 via-cyan-600 to-sky-500 shadow-md sticky top-0 z-40">
+        <nav class="max-w-7xl mx-auto px-5 sm:px-8 py-3 flex justify-between items-center">
+
+            <a href="../feed/index.html" class="flex items-center">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="w-16 h-16">
                     <path d="M10,60 A50,50 0 1,1 110,60" fill="#00bcd4" />
                     <text
@@ -39,22 +41,28 @@
 
             <button
                 id="menu-btn"
-                class="md:hidden text-3xl text-white focus:outline-none"
+                class="md:hidden text-2xl text-white hover:text-white/80"
                 aria-label="Open menu"
                 aria-expanded="false"
                 aria-controls="mobile-menu"
             >
-                ☰
+                <i class="fa-solid fa-bars"></i>
             </button>
 
-            <ul class="hidden md:flex space-x-6">
+            <ul class="hidden md:flex items-center gap-8">
                 <li>
-                    <a href="../feed/index.html" class="text-white hover:text-teal-300 hover:underline">
+                    <a
+                        href="../feed/index.html"
+                        class="text-white/90 hover:text-white font-medium transition"
+                    >
                         Feed
                     </a>
                 </li>
                 <li>
-                    <a href="index.html" class="text-teal-300 underline hover:text-teal-300">
+                    <a
+                        href="index.html"
+                        class="text-white font-semibold border-b-2 border-white pb-1"
+                    >
                         Profile
                     </a>
                 </li>
@@ -63,219 +71,396 @@
 
         <div
             id="mobile-menu"
-            class="hidden md:hidden bg-gray-100 py-3 space-y-2 text-center transition-all duration-300"
+            class="hidden md:hidden bg-teal-700 border-t border-white/20 px-5 py-3 space-y-3"
             aria-hidden="true"
         >
-            <a href="../feed/index.html" class="block py-2 text-gray-700 hover:text-teal-500">
+            <a href="../feed/index.html" class="block py-2 text-white/90 hover:text-white">
                 Feed
             </a>
-            <a href="index.html" class="block py-2 text-teal-500">
+            <a href="index.html" class="block py-2 text-white font-semibold">
                 Profile
             </a>
         </div>
     </header>
 
-    <main class="w-full flex-1 flex justify-center p-4">
-        <div class="max-w-4xl w-full mx-auto bg-white shadow-lg rounded-lg p-6">
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-8">
 
-            <div class="flex flex-col sm:flex-row gap-6">
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-8">
 
-                <section class="flex flex-col items-center w-full sm:w-1/3 bg-white rounded-lg p-6 shadow-md border-2 border-teal-500">
-                    <img
-                        id="profileImg"
-                        src="../images/profile.png"
-                        alt="Profile picture"
-                        class="rounded-full w-32 h-32 object-cover ring-4 ring-teal-500 shadow-lg"
-                    >
+            <div class="px-5 sm:px-8 py-7">
 
-                    <h1
-                        id="username"
-                        class="mt-4 text-2xl font-semibold text-gray-800 text-center"
-                    >
-                        Username
-                    </h1>
+                <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5">
 
-                    <p id="email" class="text-gray-600 text-center break-all"></p>
+                    <div class="flex flex-col sm:flex-row sm:items-end gap-4">
 
-                    <button
-                        id="followButton"
-                        type="button"
-                        class="mt-4 px-6 py-2 rounded-full bg-teal-500 text-white hover:bg-teal-600 transition flex items-center gap-2"
-                    >
-                        <i class="fa-solid fa-user-plus"></i>
-                        Follow
-                    </button>
+                        <img
+                            id="profileImg"
+                            src="../images/profile.png"
+                            alt="Profile picture"
+                            class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover border border-slate-200 shadow-sm bg-white"
+                        >
 
-                    <button
-                        id="logout-btn"
-                        type="button"
-                        class="px-4 py-2 bg-red-600 text-white rounded mt-4 hover:bg-red-700 transition"
-                    >
-                        Log out
-                    </button>
+                        <div class="sm:pb-2">
+                            <h1
+                                id="username"
+                                class="text-2xl sm:text-3xl font-bold text-slate-900"
+                            >
+                                Username
+                            </h1>
 
-                    <div class="mt-6 w-full">
-                        <div class="flex justify-around text-center text-gray-700">
-                            <div>
-                                <p id="followersCount" class="text-xl font-bold">120</p>
-                                <p class="text-sm">Followers</p>
-                            </div>
-                            <div>
-                                <p id="followingCount" class="text-xl font-bold">89</p>
-                                <p class="text-sm">Following</p>
-                            </div>
+                            <p
+                                id="email"
+                                class="text-sm text-slate-500 mt-1 break-all"
+                            ></p>
+
+                            <p
+                                id="profileBio"
+                                class="hidden text-sm text-slate-600 mt-2 max-w-xl"
+                            ></p>
                         </div>
                     </div>
-                </section>
 
-                <section class="flex-1 flex flex-col">
-
-                    <button
-                        id="show-post-form-btn"
-                        type="button"
-                        class="mb-4 bg-teal-500 hover:bg-teal-600 text-white font-medium py-2 px-4 rounded self-start"
-                    >
-                        + Add a new post
-                    </button>
-
-                    <form
-                        id="post-form"
-                        class="mb-6 hidden flex flex-col gap-4 bg-white border border-teal-300 rounded-lg shadow-md p-6 max-w-xl w-full mx-auto"
-                    >
-                        <h2
-                            id="form-title"
-                            class="text-xl font-semibold text-teal-600 mb-4 text-center"
-                        >
-                            Add a new post
-                        </h2>
-
-                        <input
-                            type="text"
-                            id="post-title"
-                            placeholder="Title"
-                            required
-                            class="border border-gray-300 rounded-md p-3 w-full focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-teal-500"
-                        >
-
-                        <textarea
-                            id="post-body"
-                            placeholder="Text"
-                            required
-                            rows="5"
-                            class="border border-gray-300 rounded-md p-3 w-full resize-none focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-teal-500"
-                        ></textarea>
-
-                        <input
-                            type="url"
-                            id="post-media"
-                            placeholder="Picture URL (optional)"
-                            class="border border-gray-300 rounded-md p-3 w-full focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-teal-500"
-                        >
-
-                        <div class="flex justify-center space-x-4 mt-4">
-                            <button
-                                type="submit"
-                                class="bg-teal-500 hover:bg-teal-600 text-white font-semibold px-6 py-2 rounded-md shadow-sm transition"
-                            >
-                                Save post
-                            </button>
-
-                            <button
-                                type="button"
-                                id="cancel-edit"
-                                class="bg-gray-200 text-gray-800 px-6 py-2 rounded-md hover:bg-gray-300 transition hidden"
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                    </form>
-
-                    <section>
-                        <h2 class="text-2xl font-semibold text-gray-800 mb-4">
-                            Your posts
-                        </h2>
-
-                        <div
-                            id="user-posts"
-                            class="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-                        ></div>
-
-                        <p
-                            id="noResults"
-                            class="hidden text-center text-gray-500 mt-4"
-                        >
-                            No posts found.
-                        </p>
-                    </section>
-                </section>
-            </div>
-
-            <div
-                id="popup"
-                class="hidden fixed top-0 left-0 w-screen h-screen bg-gray-700 bg-opacity-80 flex items-center justify-center z-50 p-4"
-            >
-                <div
-                    id="editPostForm"
-                    class="bg-white rounded-lg shadow-lg p-8 w-full max-w-md"
-                >
-                    <div class="flex justify-between items-center mb-4">
-                        <h2 class="text-xl font-semibold">Edit Post</h2>
+                    <div class="flex flex-wrap gap-3 sm:pb-2">
 
                         <button
-                            id="closePopupBtn"
+                            id="edit-profile-btn"
                             type="button"
-                            class="text-gray-500 hover:text-gray-800"
-                            aria-label="Close edit form"
+                            class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 transition"
                         >
-                            <i class="fa-solid fa-xmark text-2xl"></i>
-                        </button>
-                    </div>
-
-                    <input
-                        id="editPostTitle"
-                        type="text"
-                        placeholder="Title"
-                        class="border border-teal-600 rounded-lg p-2 w-full my-2 focus:outline-none focus:ring focus:border-teal-400"
-                    >
-
-                    <textarea
-                        id="editPostBody"
-                        placeholder="Enter text..."
-                        class="border border-teal-600 rounded-lg p-2 w-full min-h-[100px] my-2 focus:outline-none focus:ring focus:border-teal-400"
-                    ></textarea>
-
-                    <input
-                        id="editPostMedia"
-                        type="url"
-                        placeholder="Image URL"
-                        class="border border-teal-600 rounded-lg p-2 w-full my-2 focus:outline-none focus:ring focus:border-teal-400"
-                    >
-
-                    <div class="flex justify-between mt-4">
-                        <button
-                            id="savePostBtn"
-                            type="button"
-                            class="bg-teal-600 text-white rounded px-4 py-2 hover:bg-teal-700"
-                        >
-                            Save
+                            <i class="fa-solid fa-pen mr-2"></i>
+                            Edit profile
                         </button>
 
                         <button
-                            id="deletePostBtn"
+                            id="logout-btn"
                             type="button"
-                            class="bg-red-600 text-white rounded px-4 py-2 hover:bg-red-700"
+                            class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-semibold hover:bg-red-50 hover:text-red-600 transition"
                         >
-                            Delete
+                            <i class="fa-solid fa-arrow-right-from-bracket mr-2"></i>
+                            Log out
                         </button>
                     </div>
                 </div>
+
+                <div class="flex flex-wrap gap-8 mt-7 pt-6 border-t border-slate-100">
+
+                    <div>
+                        <p id="user-post-count" class="text-xl font-bold text-slate-900">0</p>
+                        <p class="text-sm text-slate-500">Posts</p>
+                    </div>
+
+                    <div>
+                        <p id="followersCount" class="text-xl font-bold text-slate-900">0</p>
+                        <p class="text-sm text-slate-500">Followers</p>
+                    </div>
+
+                    <div>
+                        <p id="followingCount" class="text-xl font-bold text-slate-900">0</p>
+                        <p class="text-sm text-slate-500">Following</p>
+                    </div>
+
+                </div>
+
+                <button
+                    id="followButton"
+                    type="button"
+                    class="hidden mt-5 px-5 py-2.5 rounded-xl bg-teal-600 text-white font-semibold hover:bg-teal-700 transition"
+                >
+                    <i class="fa-solid fa-user-plus mr-2"></i>
+                    Follow
+                </button>
+
+            </div>
+        </section>
+
+        <section>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+
+                <div>
+                    <p class="text-sm font-semibold text-teal-700 uppercase tracking-wider">
+                        Your activity
+                    </p>
+
+                    <h2 class="text-2xl font-bold text-slate-900 mt-1">
+                        Your posts
+                    </h2>
+
+                    <p class="text-slate-500 text-sm mt-1">
+                        Moments and stories you've shared with the community.
+                    </p>
+                </div>
+
+                <button
+                    id="show-post-form-btn"
+                    type="button"
+                    class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-teal-600 text-white font-semibold shadow-sm hover:bg-teal-700 hover:shadow-md transition"
+                >
+                    <i class="fa-solid fa-plus"></i>
+                    Create post
+                </button>
+
             </div>
 
+            <form
+                id="post-form"
+                class="mb-8 hidden bg-white border border-slate-200 rounded-2xl shadow-sm p-5 sm:p-7 flex flex-col gap-4 max-w-2xl"
+            >
+                <h3 id="form-title" class="text-xl font-bold text-slate-900">
+                    Create a new post
+                </h3>
+
+                <input
+                    type="text"
+                    id="post-title"
+                    placeholder="Give your post a title"
+                    required
+                    class="border border-slate-200 rounded-xl p-3 w-full focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                >
+
+                <textarea
+                    id="post-body"
+                    placeholder="What would you like to share?"
+                    required
+                    rows="5"
+                    class="border border-slate-200 rounded-xl p-3 w-full resize-none focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                ></textarea>
+
+                <input
+                    type="url"
+                    id="post-media"
+                    placeholder="Image URL (optional)"
+                    class="border border-slate-200 rounded-xl p-3 w-full focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                >
+
+                <div class="flex flex-wrap gap-3 pt-2">
+                    <button
+                        type="submit"
+                        class="px-6 py-2.5 rounded-xl bg-teal-600 text-white font-semibold hover:bg-teal-700 transition"
+                    >
+                        Save post
+                    </button>
+
+                    <button
+                        type="button"
+                        id="cancel-edit"
+                        class="hidden px-6 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200 transition"
+                    >
+                        Cancel
+                    </button>
+                </div>
+            </form>
+
+            <div
+                id="user-posts"
+                class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+            ></div>
+
+            <p
+                id="noResults"
+                class="hidden text-center text-slate-500 bg-white border border-slate-200 rounded-2xl p-10 mt-5"
+            >
+                No posts found.
+            </p>
+
+        </section>
+
+        <div
+            id="editProfileModal"
+            class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+        >
+            <form
+                id="editProfileForm"
+                class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 w-full max-w-lg max-h-[90vh] overflow-y-auto"
+            >
+
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <p class="text-sm text-teal-700 font-semibold uppercase tracking-wider">
+                            Account settings
+                        </p>
+
+                        <h2 class="text-2xl font-bold text-slate-900 mt-1">
+                            Edit profile
+                        </h2>
+                    </div>
+
+                    <button
+                        id="closeProfileModal"
+                        type="button"
+                        class="w-10 h-10 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition"
+                        aria-label="Close profile editor"
+                    >
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="mb-5">
+                    <label
+                        for="editBio"
+                        class="block text-sm font-semibold text-slate-700 mb-2"
+                    >
+                        About me
+                    </label>
+
+                    <textarea
+                        id="editBio"
+                        rows="3"
+                        maxlength="160"
+                        placeholder="Tell the community a little about yourself..."
+                        class="border border-slate-200 rounded-xl p-3 w-full resize-none focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    ></textarea>
+
+                    <p class="text-xs text-slate-400 mt-1">
+                        Maximum 160 characters.
+                    </p>
+                </div>
+
+                <div class="mb-5">
+                    <label
+                        for="editAvatarUrl"
+                        class="block text-sm font-semibold text-slate-700 mb-2"
+                    >
+                        Profile picture URL
+                    </label>
+
+                    <input
+                        id="editAvatarUrl"
+                        type="url"
+                        required
+                        placeholder="https://example.com/image.jpg"
+                        class="border border-slate-200 rounded-xl p-3 w-full focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    >
+                </div>
+
+                <div class="mb-6">
+                    <label
+                        for="editAvatarAlt"
+                        class="block text-sm font-semibold text-slate-700 mb-2"
+                    >
+                        Image description
+                    </label>
+
+                    <input
+                        id="editAvatarAlt"
+                        type="text"
+                        maxlength="120"
+                        placeholder="Describe your profile picture"
+                        class="border border-slate-200 rounded-xl p-3 w-full focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    >
+                </div>
+
+                <p
+                    id="profileEditError"
+                    class="hidden text-sm text-red-600 mb-4"
+                    role="alert"
+                ></p>
+
+                <div class="flex flex-wrap justify-end gap-3">
+                    <button
+                        id="cancelProfileEdit"
+                        type="button"
+                        class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200 transition"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        id="saveProfileBtn"
+                        class="px-6 py-2.5 rounded-xl bg-teal-600 text-white font-semibold hover:bg-teal-700 transition"
+                    >
+                        Save changes
+                    </button>
+                </div>
+
+            </form>
         </div>
+
+        <div
+            id="popup"
+            class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+        >
+            <div
+                id="editPostForm"
+                class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 w-full max-w-lg"
+            >
+
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <p class="text-sm text-teal-700 font-semibold uppercase tracking-wider">
+                            Manage content
+                        </p>
+
+                        <h2 class="text-2xl font-bold text-slate-900 mt-1">
+                            Edit post
+                        </h2>
+                    </div>
+
+                    <button
+                        id="closePopupBtn"
+                        type="button"
+                        class="w-10 h-10 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition"
+                        aria-label="Close edit form"
+                    >
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <input
+                    id="editPostTitle"
+                    type="text"
+                    placeholder="Title"
+                    class="border border-slate-200 rounded-xl p-3 w-full my-2 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                >
+
+                <textarea
+                    id="editPostBody"
+                    placeholder="Enter text..."
+                    class="border border-slate-200 rounded-xl p-3 w-full min-h-[120px] my-2 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                ></textarea>
+
+                <input
+                    id="editPostMedia"
+                    type="url"
+                    placeholder="Image URL"
+                    class="border border-slate-200 rounded-xl p-3 w-full my-2 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                >
+
+                <div class="flex flex-wrap justify-between gap-3 mt-6">
+                    <button
+                        id="deletePostBtn"
+                        type="button"
+                        class="px-5 py-2.5 rounded-xl bg-red-50 text-red-600 font-semibold hover:bg-red-100 transition"
+                    >
+                        <i class="fa-solid fa-trash mr-2"></i>
+                        Delete
+                    </button>
+
+                    <button
+                        id="savePostBtn"
+                        type="button"
+                        class="px-6 py-2.5 rounded-xl bg-teal-600 text-white font-semibold hover:bg-teal-700 transition"
+                    >
+                        Save changes
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
     </main>
 
-    <footer class="w-full bg-gradient-to-r from-teal-500 via-cyan-600 to-sky-500 py-4 text-center text-white mt-auto">
-        <p>© 2025 Bondify. All rights reserved.</p>
+    <footer class="mt-12 border-t border-slate-200 bg-white">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 py-6 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <p class="text-sm text-slate-500">
+                © 2026 Bondify. All rights reserved.
+            </p>
+
+            <p class="text-sm text-slate-400">
+                Connect. Share. Belong.
+            </p>
+        </div>
     </footer>
 
 </body>
