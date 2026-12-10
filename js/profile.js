@@ -1,8 +1,11 @@
-const API_BASE = "https://v2.api.noroff.dev/social/posts";
-const PROFILE_API = "https://v2.api.noroff.dev/social/profiles/me";
+console.log("PROFILE.JS IS RUNNING");
+import { load } from "./api.js";
 
-const token = localStorage.getItem("token");
-const apiKey = localStorage.getItem("apiKey");
+const API_BASE = "https://v2.api.noroff.dev/social";
+
+const token = load("token");
+const apiKey = load("apiKey");
+const savedProfile = load("profile");
 
 const form = document.getElementById("post-form");
 const titleInput = document.getElementById("post-title");
@@ -19,61 +22,68 @@ const noResults = document.getElementById("noResults");
 const logoutBtn = document.getElementById("logout-btn");
 
 let editingPostId = null;
-let loggedInUserEmail = null;
+let loggedInUserName = savedProfile?.name || null;
+console.log("Saved profile:", savedProfile);
+console.log("Logged in username:", loggedInUserName);
+
+async function apiRequest(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "X-Noroff-API-Key": apiKey,
+      ...options.headers,
+    },
+  });
+
+  const result = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(
+      result?.errors?.[0]?.message ||
+      result?.message ||
+      `Request failed: ${response.status}`
+    );
+  }
+
+  return result?.data;
+}
 
 async function fetchProfile() {
   try {
-    const res = await fetch(PROFILE_API, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "X-Noroff-API-Key": apiKey,
-      },
-    });
-    if (!res.ok) {
-      throw new Error(`Failed to fetch user profile: ${res.status} ${res.statusText}`);
+    if (!token || !apiKey || !loggedInUserName) {
+      throw new Error("Your login information is missing. Please log in again.");
     }
-    const json = await res.json();
-    console.log("Profile API response:", json);
 
-    const profile = json.data;
-    if (!profile) throw new Error("Profile data is empty");
+    const profile = await apiRequest(
+      `${API_BASE}/profiles/${encodeURIComponent(loggedInUserName)}`
+    );
 
-    loggedInUserEmail = profile.email || profile.name;
+    loggedInUserName = profile.name;
 
     usernameElement.textContent = profile.name || "User";
     emailElement.textContent = profile.email || "";
-    profileImg.src = profile.avatar?.url || "../images/profile.png";
-    profileImg.alt = profile.avatar?.alt || "Profile Image";
-    const userPosts = await fetchUserPosts(loggedInUserEmail);
 
-    if (Array.isArray(userPosts) && userPosts.length > 0) {
-      renderUserPosts(userPosts);
-      noResults.style.display = "none";
-    } else {
-      userPostsContainer.innerHTML = "";
-      noResults.style.display = "block";
-    }
+    profileImg.src = profile.avatar?.url || "../images/profile.png";
+    profileImg.alt = profile.avatar?.alt || "Profile picture";
+
+    const userPosts = await fetchUserPosts();
+
+    renderUserPosts(userPosts);
+    noResults.style.display = userPosts.length ? "none" : "block";
+
   } catch (err) {
+    console.error("Profile error:", err);
     alert(err.message);
-    console.error(err);
   }
 }
 
-async function fetchUserPosts(userEmail) {
-  try {
-    const res = await fetch(`${API_BASE}?author=${encodeURIComponent(userEmail)}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "X-Noroff-API-Key": apiKey,
-      },
-    });
-    if (!res.ok) throw new Error(`Failed to fetch posts for user ${userEmail}`);
-    const json = await res.json();
-    return json.data;
-  } catch (err) {
-    console.error(err);
-    return [];
-  }
+async function fetchUserPosts() {
+  const posts = await apiRequest(
+    `${API_BASE}/profiles/${encodeURIComponent(loggedInUserName)}/posts`
+  );
+
+  return Array.isArray(posts) ? posts : [];
 }
 
 function renderUserPosts(posts) {

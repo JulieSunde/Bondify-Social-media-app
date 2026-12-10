@@ -10,7 +10,9 @@ export function save(key, value) {
 
 export function load(key) {
     const item = localStorage.getItem(key);
+
     if (!item) return null;
+
     try {
         return JSON.parse(item);
     } catch {
@@ -18,54 +20,70 @@ export function load(key) {
     }
 }
 
+async function readResponse(response) {
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+        const message =
+            data?.errors?.[0]?.message ||
+            data?.message ||
+            `Request failed (${response.status})`;
+
+        throw new Error(message);
+    }
+
+    return data;
+}
+
 export async function getPosts() {
     const token = load("token");
     const apiKey = load("apiKey");
 
-    console.log("getPosts token:", token);
-    console.log("getPosts apiKey:", apiKey);
-
     if (!token || !apiKey) {
-        throw new Error("Missing authentication token or API key");
+        throw new Error("Missing authentication token or API key.");
     }
 
     const response = await fetch(`${API_BASE}/social/posts`, {
         headers: {
             Authorization: `Bearer ${token}`,
-            "X-API-Key": apiKey,
+            "X-Noroff-API-Key": apiKey,
         },
     });
 
-    if (!response.ok) {
-        throw new Error("Failed to fetch posts");
-    }
-
-    return await response.json();
+    return readResponse(response);
 }
 
 export async function getAPIKey() {
     const existingKey = load("apiKey");
+
     if (existingKey) return existingKey;
 
     const token = load("token");
-    if (!token) throw new Error("Token is missing.");
 
-    const response = await fetch(API_BASE + API_AUTH + API_KEY_URL, {
-        method: "POST",
-        headers: {
-            Authorization: `Bearer ${token}`,
-        },
-    });
-
-    if (response.ok) {
-        const result = await response.json();
-        const apiKey = result.data.key;
-        save("apiKey", apiKey);
-        return apiKey;
+    if (!token) {
+        throw new Error("Token is missing.");
     }
 
-    console.error(await response.json());
-    throw new Error("Could not register for an API key!");
+    const response = await fetch(
+        `${API_BASE}${API_AUTH}${API_KEY_URL}`,
+        {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        }
+    );
+
+    const result = await readResponse(response);
+    const apiKey = result.data?.key;
+
+    if (!apiKey) {
+        throw new Error("API key was not returned.");
+    }
+
+    save("apiKey", apiKey);
+
+    return apiKey;
 }
 
 export async function register(
@@ -73,87 +91,82 @@ export async function register(
     email,
     password,
     bio = "",
+    avatarUrl = "",
+    avatarAlt = "",
     bannerUrl = "",
     bannerAlt = "",
     venueManager = false
 ) {
-    const payload = { name, email, password };
+    const payload = {
+        name,
+        email,
+        password,
+    };
 
     if (bio) payload.bio = bio;
-    if (avatarUrl) payload.avatar = { url: avatarUrl, alt: avatarAlt || "" };
-    if (bannerUrl) payload.banner = { url: bannerUrl, alt: bannerAlt || "" };
-    if (venueManager) payload.venueManager = true;
 
-    const response = await fetch(API_BASE + API_AUTH + API_REGISTER, {
-        headers: {
-            "Content-Type": "application/json",
-        },
-        method: "POST",
-        body: JSON.stringify(payload),
-    });
-
-    if (response.ok) {
-        return await response.json();
+    if (avatarUrl) {
+        payload.avatar = {
+            url: avatarUrl,
+            alt: avatarAlt,
+        };
     }
 
-    const error = await response.json();
-    console.error("Registration error:", error);
-
-    if (error.errors && error.errors[0].message.includes("Profile already exists")) {
-        throw new Error("This email is already registered. Please log in.");
+    if (bannerUrl) {
+        payload.banner = {
+            url: bannerUrl,
+            alt: bannerAlt,
+        };
     }
 
-    throw new Error("Could not register the account: " + (error.errors?.[0]?.message || "Unknown error"));
+    if (venueManager) {
+        payload.venueManager = true;
+    }
+
+    const response = await fetch(
+        `${API_BASE}${API_AUTH}${API_REGISTER}`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+        }
+    );
+
+    return readResponse(response);
 }
 
 export async function login(email, password) {
-    const response = await fetch(`${API_BASE + API_AUTH + API_LOGIN}?_holidaze=true`, {
-        headers: {
-            "Content-Type": "application/json",
-        },
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-    });
-
-    if (response.ok) {
-        try {
-            const jsonResponse = await response.json();
-
-            let accessToken, profile;
-
-            if (jsonResponse.accessToken) {
-                accessToken = jsonResponse.accessToken;
-                profile = jsonResponse.profile || {};
-            } else if (jsonResponse.data) {
-                accessToken = jsonResponse.data.accessToken;
-                profile = jsonResponse.data.profile || {};
-            } else {
-                throw new Error("Unexpected login response format");
-            }
-
-            save("token", accessToken);
-            save("profile", profile);
-
-            const apiKey = await getAPIKey();
-            save("apiKey", apiKey);
-
-            return { accessToken, apiKey, profile };
-        } catch (err) {
-            const tokenText = await response.text();
-            const accessToken = tokenText.trim();
-            const profile = {};
-
-            save("token", accessToken);
-            save("profile", profile);
-
-            const apiKey = await getAPIKey();
-            save("apiKey", apiKey);
-
-            return { accessToken, apiKey, profile };
+    const response = await fetch(
+        `${API_BASE}${API_AUTH}${API_LOGIN}`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ email, password }),
         }
+    );
+
+    const result = await readResponse(response);
+    const loginData = result.data;
+
+    if (!loginData?.accessToken) {
+        throw new Error("Login response did not contain an access token.");
     }
 
-    const error = await response.json();
-    console.error("Login error:", error);
-    throw new Error("Could not login to the account: " + (error.errors?.[0]?.message || "Unknown error"));
+    const accessToken = loginData.accessToken;
+    const profile = loginData;
+
+    save("token", accessToken);
+    save("profile", profile);
+
+    const apiKey = await getAPIKey();
+
+    return {
+        accessToken,
+        apiKey,
+        profile,
+    };
 }
